@@ -61,6 +61,7 @@ module/
 
 ## Notes
 
+- i didnt write this from scratch, i just added stuff and fixed a lot of errors to get it working properly
 - stub emulation is turned off right now because it crashes on some newer VMP builds. pointer-based IAT recovery still works fine and gets most imports
 - `--pid` mode is your best bet for heavily virtualized targets
 - runtime DLLs (`unicorn.dll`, `Zydis.dll`, `Zycore.dll`) need to be next to the exe
