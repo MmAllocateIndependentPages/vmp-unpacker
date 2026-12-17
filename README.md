@@ -4,11 +4,11 @@ VMProtect 3.x unpacker. static LZMA decompression, runtime process dump, IAT rec
 
 ## Features
 
-- **Static unpack** — LZMA decompression + offline IAT recovery via Unicorn emulation of the VMP loader, no process launch needed
-- **Runtime dump** — launches the target, waits for unpacking to finish, dumps and rebuilds the import table
-- **PID attach** — attaches to an already-running process, captures the image and recovers imports
-- **VM lifter** — disassembles VMP bytecode handlers into a readable IR, writes a per-handler report
-- **Strip VMP** — optional removal of VMP sections from the output binary
+- **Static unpack**: LZMA decompression + offline IAT recovery using Unicorn to emulate the VMP loader, doesn't need to launch the process
+- **Runtime dump**: launches the target, waits for it to unpack itself, then dumps and rebuilds the import table
+- **PID attach**: hooks into a process thats already running, grabs the image and recovers imports
+- **VM lifter**: pulls apart VMP bytecode handlers into readable IR, writes a report for each handler
+- **Strip VMP**: optionally strips out VMP sections from the final binary
 
 ## Usage
 
@@ -32,7 +32,7 @@ VMProtect.exe --lift virtualized.exe
 VMProtect.exe --lift --vmenter 0x140001000 --max-ops 256 virtualized.exe lift-out
 ```
 
-`--decompress-only` skips IAT recovery. if offline emulation fails for a particular build, the tool suggests `--decompress-only` or `--runtime` as fallbacks.
+`--decompress-only` skips IAT recovery. if offline emulation fails for a particular build, the tool will tell you to use `--decompress-only` or `--runtime` instead.
 
 ## Build
 
@@ -42,25 +42,25 @@ VMProtect.exe --lift --vmenter 0x140001000 --max-ops 256 virtualized.exe lift-ou
    vcpkg install unicorn:x64-windows zydis:x64-windows zycore:x64-windows
    ```
 3. open `VMProtect.sln` in Visual Studio 2022+ and build Release x64
-4. copy `unicorn.dll`, `Zydis.dll`, `Zycore.dll` from vcpkg installed bin to the output directory
+4. copy `unicorn.dll`, `Zydis.dll`, `Zycore.dll` from vcpkg installed bin next to the exe
 
 ## Repo Layout
 
 ```
-entry.cxx              — cli entry point
+entry.cxx              cli entry point
 module/
-  decompression.cxx    — LZMA static unpack
-  decompression2.cxx   — runtime dump + pid attach
-  emulator.cxx         — unicorn wrapper
-  iat.cxx              — IAT rebuild
-  oep.cxx              — OEP detection
-  static_iat.cxx       — offline loader emulation
-  vmp.cxx              — VM stub analysis
-  lifter.cxx           — bytecode lifter
+  decompression.cxx    LZMA static unpack
+  decompression2.cxx   runtime dump + pid attach
+  emulator.cxx         unicorn wrapper
+  iat.cxx              IAT rebuild
+  oep.cxx              OEP detection
+  static_iat.cxx       offline loader emulation
+  vmp.cxx              VM stub analysis
+  lifter.cxx           bytecode lifter
 ```
 
 ## Notes
 
-- stub emulation is disabled by default because it crashes on some newer VMP builds. pointer-based IAT recovery still works and covers most imports.
-- `--pid` mode is the most reliable for heavily virtualized targets.
-- runtime DLLs (`unicorn.dll`, `Zydis.dll`, `Zycore.dll`) must be next to the exe.
+- stub emulation is turned off right now because it crashes on some newer VMP builds. pointer-based IAT recovery still works fine and gets most imports
+- `--pid` mode is your best bet for heavily virtualized targets
+- runtime DLLs (`unicorn.dll`, `Zydis.dll`, `Zycore.dll`) need to be next to the exe
